@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Mapa visual en forma de árbol del portal de Estadísticas y Archivo Clínico HRPV.">
+<title>Árbol del sitio | Estadísticas y Archivo Clínico HRPV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --bg:#101b27;--panel:#182838;--panel2:#20364a;--line:#55758c;
+  --text:#edf4f8;--muted:#a9bdca;--accent:#7dacbf;--root:#1769aa;
+  --green:#008272;--purple:#744da9;--orange:#b45c28;--teal:#287b78;
+  --shadow:0 12px 30px rgba(0,0,0,.2)
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#28465c 0,transparent 48%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}
+header{padding:26px clamp(18px,4vw,56px) 18px;border-bottom:1px solid #ffffff18}
+.topline{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap;max-width:1800px;margin:auto}
+.eyebrow{margin:0 0 7px;color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+h1{font:800 clamp(1.6rem,3vw,2.35rem)/1.1 Manrope,sans-serif;margin:0;letter-spacing:-.04em}
+.intro{color:var(--muted);margin:9px 0 0;max-width:680px;line-height:1.55;font-size:.92rem}
+.tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.search{position:relative;min-width:min(310px,80vw)}
+.search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+input{width:100%;background:#ffffff0b;border:1px solid #ffffff24;color:var(--text);padding:12px 14px 12px 40px;border-radius:12px;font:inherit;outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7dacbf22}
+button{border:1px solid #ffffff24;background:#ffffff0b;color:var(--text);padding:11px 13px;border-radius:11px;font:600 .82rem "DM Sans";cursor:pointer}
+button:hover{background:#ffffff18}
+#counter{color:var(--muted);font-size:.8rem;white-space:nowrap}
+main{max-width:1800px;margin:auto;padding:26px clamp(14px,3vw,42px) 60px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.78rem;margin:0 0 22px}
+.legend span{display:flex;align-items:center;gap:7px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tree-stage{position:relative;isolation:isolate;padding:8px 4px 30px;min-height:400px}
+#branches{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none}
+.branch{fill:none;stroke:var(--line);stroke-width:2.1;stroke-linecap:round;opacity:.78}
+.branch.soft{stroke:#7dacbf66;stroke-width:1.6}
+.root-wrap{display:flex;justify-content:center;position:relative;margin:0 auto 36px}
+.node{position:relative;z-index:1;display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:var(--text);border:1px solid #ffffff24;background:linear-gradient(145deg,#203b51,#172a3b);box-shadow:var(--shadow);transition:transform .18s,border-color .18s,filter .18s}
+.node:hover{transform:translateY(-3px);border-color:#9ac6d8;filter:brightness(1.1)}
+.node .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#ffffff16;color:#d7edf5;flex:0 0 auto}
+.node strong{display:block;font:700 .9rem Manrope,sans-serif;line-height:1.25}
+.node small{display:block;color:var(--muted);font-size:.73rem;margin-top:3px;overflow-wrap:anywhere}
+.root-node{padding:15px 22px;border-radius:16px;background:linear-gradient(135deg,#1769aa,#244e70);border-color:#75b9df66;min-width:230px;justify-content:center}
+.root-node .ico{background:#ffffff20;width:39px;height:39px;font-size:1.05rem}
+.root-node strong{font-size:1rem}
+.home-branches{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:-17px auto 42px;position:relative}
+.home-node{padding:10px 14px;border-radius:12px;min-width:185px;max-width:260px}
+.home-node .ico{width:30px;height:30px}
+.home-node strong{font-size:.82rem}.home-node small{font-size:.69rem}
+.sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:30px 24px;align-items:start}
+.branch-group{min-width:0;position:relative;padding-top:12px}
+.section-node{width:100%;padding:13px 15px;border-radius:13px;border-left:4px solid var(--section-color);background:linear-gradient(120deg,color-mix(in srgb,var(--section-color) 27%,#1a2b3b),#1a2b3b 75%);cursor:pointer;text-align:left}
+.section-node .ico{background:color-mix(in srgb,var(--section-color) 35%,transparent);color:#fff}
+.section-node strong{font-size:.92rem}
+.section-node small{font-size:.72rem}
+.section-node .toggle{margin-left:auto;color:#d7e5ed;font-size:.75rem;transition:transform .2s}
+.branch-group.collapsed .toggle{transform:rotate(-90deg)}
+.children{position:relative;margin:0 0 0 23px;padding:14px 0 0 22px;border-left:2px solid var(--line);display:grid;gap:8px}
+.children:before{content:"";position:absolute;left:-2px;top:0;width:18px;border-top:2px solid var(--line)}
+.leaf{position:relative;display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;border:1px solid #ffffff15;background:#ffffff08;color:var(--text);text-decoration:none;min-width:0;transition:background .16s,border-color .16s,transform .16s}
+.leaf:before{content:"";position:absolute;left:-24px;top:50%;width:22px;border-top:1.7px solid var(--line)}
+.leaf:hover{background:#7dacbf20;border-color:#7dacbf66;transform:translateX(3px)}
+.leaf .leaf-ico{width:22px;text-align:center;color:var(--section-color);font-size:.82rem;flex:0 0 auto}
+.leaf span{min-width:0;flex:1}
+.leaf strong{display:block;font-size:.79rem;font-weight:650;line-height:1.3}
+.leaf small{display:block;color:var(--muted);font-size:.67rem;margin-top:2px;overflow-wrap:anywhere}
+.leaf .external{font-size:.63rem;color:#8da9b9;opacity:.7}
+.branch-group.collapsed .children{display:none}
+.branch-group[hidden],.home-node[hidden],.leaf[hidden]{display:none!important}
+.empty{display:none;text-align:center;color:var(--muted);padding:40px 15px;border:1px dashed #ffffff2c;border-radius:14px}
+footer{text-align:center;color:#7892a3;font-size:.72rem;padding:18px}
+@media(max-width:700px){
+ header{padding:21px 16px 16px}.topline{align-items:stretch}.tools{width:100%}.search{flex:1;min-width:0}
+ main{padding:20px 13px 45px}.sections{grid-template-columns:1fr;gap:22px}
+ .root-wrap{margin-bottom:29px}.home-branches{margin-bottom:30px}
+ .home-node{flex:1 1 100%;max-width:none}
+ .legend{gap:11px;font-size:.7rem}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="topline">
+  <div>
+   <p class="eyebrow">Estadísticas y Archivo Clínico · HRPV</p>
+   <h1>Árbol de navegación</h1>
+   <p class="intro">Una vista jerárquica del portal: desde la raíz se desprenden los módulos y, de cada módulo, sus páginas.</p>
+  </div>
+  <div class="tools">
+   <label class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="filter" type="search" placeholder="Buscar módulo o página…" autocomplete="off" aria-label="Buscar en el árbol"></label>
+   <span id="counter" aria-live="polite"></span>
+   <button id="expandAll" type="button">Expandir todo</button>
+   <button id="collapseAll" type="button">Contraer todo</button>
+  </div>
+ </div>
+</header>
+<main>
+ <div class="legend">
+  <span><i class="dot" style="background:#1769aa"></i> Portal</span>
+  <span><i class="dot" style="background:#008272"></i> Módulos principales</span>
+  <span><i class="dot" style="background:#b45c28"></i> Páginas y herramientas</span>
+  <span><i class="fa-solid fa-arrow-pointer"></i> Pulsa un módulo para plegar sus ramas</span>
+ </div>
+ <div class="tree-stage" id="treeStage">
+  <svg id="branches" aria-hidden="true"></svg>
+  <div class="root-wrap">
+   <a class="node root-node" href="/" id="rootNode">
+    <span class="ico"><i class="fa-solid fa-hospital"></i></span>
+    <span><strong>Portal HRPV</strong><small>Raíz del sitio · Inicio</small></span>
+   </a>
+  </div>
+  <div class="home-branches" id="homeBranches"></div>
+  <div class="sections" id="sections"></div>
+ </div>
+ <div class="empty" id="empty">No hay coincidencias para esa búsqueda.</div>
+</main>
+<footer>Mapa visual construido a partir de la estructura de enlaces proporcionada.</footer>
+<script>
+const SITE_DATA = {"home": [{"title": "Inicio del portal", "description": "Regresar al tablero principal", "href": "/", "search": "inicio portal principal", "icon": "fa-solid fa-house"}, {"title": "Indicadores", "description": "Consulta y seguimiento de indicadores", "href": "/indicadores/", "search": "indicadores hospitalarios", "icon": "fa-solid fa-chart-line"}, {"title": "Procedencia de cifras", "description": "Captura, seguimiento y documentación de fuentes", "href": "/trazabilidad-hrpv/", "search": "procedencia trazabilidad cifras", "icon": "fa-solid fa-diagram-project"}], "sections": [{"title": "Indicadores y análisis", "description": "Seguimiento estadístico", "items": [{"title": "Panel de indicadores", "path": "/indicadores/", "href": "/indicadores/", "search": "indicadores dashboard tablero", "icon": "fa-solid fa-solid fa-gauge-high"}, {"title": "Tendencias", "path": "Comparación y evolución mensual", "href": "/indicadores/tendencias.html", "search": "tendencias evolución comparativos", "icon": "fa-solid fa-solid fa-chart-line"}, {"title": "Informes", "path": "Informes analíticos e impresión", "href": "/indicadores/informes.html", "search": "informes reportes análisis", "icon": "fa-solid fa-solid fa-file-chart-column"}, {"title": "Compendio de captura", "path": "Referencia de captura de indicadores", "href": "/indicadores/compendio-captura.html", "search": "compendio captura", "icon": "fa-solid fa-solid fa-book-medical"}, {"title": "Informe 2025", "path": "indicadores/inf25.html", "href": "/indicadores/inf25.html", "search": "informe 2025 histórico", "icon": "fa-solid fa-solid fa-file-lines"}, {"title": "Presentación de indicadores", "path": "indicadores/pp_ind.html", "href": "/indicadores/pp_ind.html", "search": "indicadores presentación", "icon": "fa-solid fa-solid fa-chart-pie"}]}, {"title": "Archivo clínico", "description": "Expedientes y procesos documentales", "items": [{"title": "Inicio de Archivo Clínico", "path": "archivo/index.html", "href": "/archivo/", "search": "archivo clínico inicio", "icon": "fa-solid fa-solid fa-folder-tree"}, {"title": "Expedientes faltantes", "path": "h_faltantespp.html", "href": "/archivo/h_faltantespp.html", "search": "expedientes faltantes presentación", "icon": "fa-solid fa-solid fa-folder-minus"}, {"title": "Control de faltantes", "path": "h_faltantes.html", "href": "/archivo/h_faltantes.html", "search": "expedientes faltantes", "icon": "fa-solid fa-solid fa-file-circle-exclamation"}, {"title": "Informe de expedientes", "path": "infexp.html", "href": "/archivo/infexp.html", "search": "informe expedientes", "icon": "fa-solid fa-solid fa-file-medical"}, {"title": "Auditoría", "path": "auditoria.html", "href": "/archivo/auditoria.html", "search": "auditoría archivo", "icon": "fa-solid fa-solid fa-clipboard-check"}, {"title": "Manual", "path": "manual.html", "href": "/archivo/manual.html", "search": "manual archivo", "icon": "fa-solid fa-solid fa-book"}, {"title": "Instructivo de depuración", "path": "instruc_depurar.html", "href": "/archivo/instruc_depurar.html", "search": "instructivo depuración", "icon": "fa-solid fa-solid fa-broom"}, {"title": "Diagrama de Archivo Clínico", "path": "diagrama-ac.html", "href": "/archivo/diagrama-ac.html", "search": "diagrama archivo clínico", "icon": "fa-solid fa-solid fa-diagram-project"}, {"title": "Orden", "path": "orden.html", "href": "/archivo/orden.html", "search": "orden archivo", "icon": "fa-solid fa-solid fa-list-ol"}, {"title": "Orden de expedientes", "path": "orden_exp.html", "href": "/archivo/orden_exp.html", "search": "orden expedientes", "icon": "fa-solid fa-solid fa-list-check"}, {"title": "SIMAH", "path": "simah.html", "href": "/archivo/simah.html", "search": "simah", "icon": "fa-solid fa-solid fa-database"}, {"title": "Migración de faltantes", "path": "migrar-faltantes.html", "href": "/archivo/migrar-faltantes.html", "search": "migración faltantes", "icon": "fa-solid fa-solid fa-right-left"}, {"title": "Migración, versión 2", "path": "migrar2.html", "href": "/archivo/migrar2.html", "search": "migración", "icon": "fa-solid fa-solid fa-arrows-rotate"}]}, {"title": "Capacitación", "description": "Procedimientos y validaciones", "items": [{"title": "Inicio de capacitación", "path": "capacitacion/index.html", "href": "/capacitacion/", "search": "capacitación inicio", "icon": "fa-solid fa-solid fa-chalkboard-user"}, {"title": "Procedimiento", "path": "procedimiento.html", "href": "/capacitacion/procedimiento.html", "search": "procedimiento", "icon": "fa-solid fa-solid fa-list-check"}, {"title": "Instructivo de urgencias", "path": "instrurg.html", "href": "/capacitacion/instrurg.html", "search": "instructivo urgencias", "icon": "fa-solid fa-solid fa-kit-medical"}, {"title": "Validación de egresos", "path": "validacion_egresos.html", "href": "/capacitacion/validacion_egresos.html", "search": "validación egresos", "icon": "fa-solid fa-solid fa-check-double"}, {"title": "Validación de urgencias", "path": "validacion_urgencias.html", "href": "/capacitacion/validacion_urgencias.html", "search": "validación urgencias", "icon": "fa-solid fa-solid fa-truck-medical"}, {"title": "Validación de lesiones", "path": "validacion_lesiones.html", "href": "/capacitacion/validacion_lesiones.html", "search": "validación lesiones", "icon": "fa-solid fa-solid fa-bandage"}, {"title": "Urgencias calificadas y no calificadas", "path": "ur_cali_nocali.html", "href": "/capacitacion/ur_cali_nocali.html", "search": "urgencias calificados no calificados", "icon": "fa-solid fa-solid fa-scale-balanced"}, {"title": "CEMECE", "path": "cemece.html", "href": "/capacitacion/cemece.html", "search": "CEMECE", "icon": "fa-solid fa-solid fa-book-medical"}, {"title": "SIS-SS-17P", "path": "sis-ss-17p.html", "href": "/capacitacion/sis-ss-17p.html", "search": "SIS SS 17P", "icon": "fa-solid fa-solid fa-file-circle-check"}, {"title": "Punto 1", "path": "punto1.html", "href": "/capacitacion/punto1.html", "search": "punto 1", "icon": "fa-solid fa-solid fa-circle-info"}, {"title": "Punto 1, versión B", "path": "punto1-b.html", "href": "/capacitacion/punto1-b.html", "search": "punto 1 b", "icon": "fa-solid fa-solid fa-circle-info"}, {"title": "Material Canva", "path": "canva.html", "href": "/capacitacion/canva.html", "search": "canva material", "icon": "fa-solid fa-solid fa-photo-film"}]}, {"title": "Comités", "description": "Gestión colegiada", "items": [{"title": "Inicio de comités", "path": "comites/index.html", "href": "/comites/", "search": "comités inicio", "icon": "fa-solid fa-solid fa-people-group"}, {"title": "COCASEP", "path": "comites/cocasep.html", "href": "/comites/cocasep.html", "search": "COCASEP", "icon": "fa-solid fa-solid fa-users-gear"}]}, {"title": "Defunciones", "description": "Estadística de mortalidad", "items": [{"title": "Inicio de defunciones", "path": "defunciones/index.html", "href": "/defunciones/", "search": "defunciones inicio", "icon": "fa-solid fa-solid fa-heart-crack"}, {"title": "Diagnósticos principales", "path": "principales1.html", "href": "/defunciones/principales1.html", "search": "principales diagnósticos", "icon": "fa-solid fa-solid fa-ranking-star"}, {"title": "Informe de defunciones", "path": "infdef.html", "href": "/defunciones/infdef.html", "search": "informe defunciones", "icon": "fa-solid fa-solid fa-file-lines"}]}, {"title": "Gráficas y análisis", "description": "Consultas y reportes visuales", "items": [{"title": "Inicio de gráficas", "path": "graficas/index.html", "href": "/graficas/", "search": "gráficas inicio", "icon": "fa-solid fa-solid fa-chart-area"}, {"title": "Consulta", "path": "consulta.html", "href": "/graficas/consulta.html", "search": "consulta", "icon": "fa-solid fa-solid fa-magnifying-glass-chart"}, {"title": "Egresos", "path": "egresos.html", "href": "/graficas/egresos.html", "search": "egresos", "icon": "fa-solid fa-solid fa-chart-column"}, {"title": "Egresos, análisis 2", "path": "egre_2.html", "href": "/graficas/egre_2.html", "search": "egresos versión 2", "icon": "fa-solid fa-solid fa-chart-simple"}, {"title": "Sección de egresos", "path": "graficas/egresos/index.html", "href": "/graficas/egresos/", "search": "egresos detalle", "icon": "fa-solid fa-solid fa-chart-line"}, {"title": "Egresos, noviembre 2025", "path": "egresos/nov25.html", "href": "/graficas/egresos/nov25.html", "search": "egresos noviembre 2025", "icon": "fa-solid fa-solid fa-calendar"}, {"title": "Segundo cuatrimestre", "path": "2docuatrim/index.html", "href": "/graficas/2docuatrim/", "search": "segundo cuatrimestre", "icon": "fa-solid fa-solid fa-calendar-days"}, {"title": "Principales diagnósticos", "path": "princ_diag.html", "href": "/graficas/princ_diag.html", "search": "diagnósticos principales", "icon": "fa-solid fa-solid fa-stethoscope"}, {"title": "Situación", "path": "sit.html", "href": "/graficas/sit.html", "search": "situación", "icon": "fa-solid fa-solid fa-chart-pie"}, {"title": "Análisis situacional", "path": "situacional.html", "href": "/graficas/situacional.html", "search": "situacional", "icon": "fa-solid fa-solid fa-chart-pie"}, {"title": "Tasas de mortalidad infantil", "path": "tasas_mort_inf.html", "href": "/graficas/tasas_mort_inf.html", "search": "tasas mortalidad infantil", "icon": "fa-solid fa-solid fa-baby"}, {"title": "Lesiones, noviembre 2025", "path": "lesiones/nov25.html", "href": "/graficas/lesiones/nov25.html", "search": "lesiones noviembre 2025", "icon": "fa-solid fa-solid fa-bandage"}, {"title": "Urgencias, noviembre 2025", "path": "urgencias/nov25.html", "href": "/graficas/urgencias/nov25.html", "search": "urgencias noviembre 2025", "icon": "fa-solid fa-solid fa-truck-medical"}]}, {"title": "Otros módulos y herramientas", "description": "Accesos existentes en el repositorio", "items": [{"title": "Correcciones de urgencias", "path": "correcciones/urgencias.html", "href": "/correcciones/urgencias.html", "search": "correcciones urgencias", "icon": "fa-solid fa-solid fa-truck-medical"}, {"title": "Correcciones de egresos", "path": "correcciones/egresos.html", "href": "/correcciones/egresos.html", "search": "correcciones egresos", "icon": "fa-solid fa-solid fa-file-pen"}, {"title": "Censo", "path": "censo/index.html", "href": "/censo/", "search": "censo inicio", "icon": "fa-solid fa-solid fa-hospital-user"}, {"title": "Presentación de censo", "path": "censopp.html", "href": "/censo/censopp.html", "search": "censo presentación", "icon": "fa-solid fa-solid fa-bed-pulse"}, {"title": "Documentos del censo", "path": "censopdfs.html", "href": "/censo/censopdfs.html", "search": "censo documentos pdf", "icon": "fa-solid fa-solid fa-file-pdf"}, {"title": "Total de censo", "path": "total-censo.html", "href": "/censo/total-censo.html", "search": "total censo", "icon": "fa-solid fa-solid fa-hospital"}, {"title": "Enseñanza", "path": "ensenanza/index.html", "href": "/ensenanza/", "search": "enseñanza", "icon": "fa-solid fa-solid fa-user-graduate"}, {"title": "Registro de enseñanza", "path": "ensenanza/registro.html", "href": "/ensenanza/registro.html", "search": "registro enseñanza", "icon": "fa-solid fa-solid fa-address-card"}, {"title": "Médicos", "path": "medicos/index.html", "href": "/medicos/", "search": "médicos", "icon": "fa-solid fa-solid fa-user-doctor"}, {"title": "Oficios", "path": "oficios/index.html", "href": "/oficios/", "search": "oficios", "icon": "fa-solid fa-solid fa-file-signature"}, {"title": "Seguridad", "path": "seguridad/index.html", "href": "/seguridad/", "search": "seguridad", "icon": "fa-solid fa-solid fa-shield-halved"}, {"title": "Pasos de seguridad", "path": "seguridad/pasos.html", "href": "/seguridad/pasos.html", "search": "pasos seguridad", "icon": "fa-solid fa-solid fa-list-ol"}, {"title": "Panel de control", "path": "control/index.html", "href": "/control/", "search": "control panel", "icon": "fa-solid fa-solid fa-sliders"}, {"title": "Planilla", "path": "control/planilla.html", "href": "/control/planilla.html", "search": "planilla control", "icon": "fa-solid fa-solid fa-table-list"}, {"title": "Reporte de control", "path": "control/reporte.html", "href": "/control/reporte.html", "search": "reporte control", "icon": "fa-solid fa-solid fa-file-invoice"}, {"title": "Control médico", "path": "control/medicuchos.html", "href": "/control/medicuchos.html", "search": "medicuchos control", "icon": "fa-solid fa-solid fa-user-doctor"}, {"title": "Caja", "path": "caja/index.html", "href": "/caja/", "search": "caja", "icon": "fa-solid fa-solid fa-cash-register"}, {"title": "EST", "path": "est/index.html", "href": "/est/", "search": "est", "icon": "fa-solid fa-solid fa-table-cells"}, {"title": "Gantt", "path": "gantt/index.html", "href": "/gantt/", "search": "gantt", "icon": "fa-solid fa-solid fa-bars-progress"}, {"title": "SINERHIAS", "path": "sinerhias.html", "href": "/sinerhias.html", "search": "SINERHIAS", "icon": "fa-solid fa-solid fa-arrow-up-right-from-square"}, {"title": "Guías", "path": "guias.html", "href": "/guias.html", "search": "guías", "icon": "fa-solid fa-solid fa-book-open"}, {"title": "Calendario", "path": "calendario.html", "href": "/calendario.html", "search": "calendario", "icon": "fa-solid fa-solid fa-calendar-days"}, {"title": "Mensual", "path": "mensual.html", "href": "/mensual.html", "search": "mensual", "icon": "fa-solid fa-solid fa-calendar-check"}]}, {"title": "Acceso y autenticación", "description": "Accesos del portal", "items": [{"title": "Inicio de sesión", "path": "login.html", "href": "/login.html", "search": "login inicio sesión", "icon": "fa-solid fa-solid fa-lock"}, {"title": "Acceso a indicadores", "path": "trazabilidad-hrpv/login-indicadores.html", "href": "/trazabilidad-hrpv/login-indicadores.html", "search": "login indicadores autenticación", "icon": "fa-solid fa-solid fa-shield-halved"}]}, {"title": "Páginas auxiliares del repositorio", "description": "Existencia comprobada en el ZIP; no implica que estén enlazadas desde el inicio", "items": [{"title": "Base de caja", "path": "caja/base.html", "href": "/caja/base.html", "search": "base caja auxiliar", "icon": "fa-solid fa-solid fa-code"}, {"title": "Caja, versión alterna", "path": "caja/index_.html", "href": "/caja/index_.html", "search": "caja alterna", "icon": "fa-solid fa-solid fa-code-branch"}, {"title": "Base de control", "path": "control/base.html", "href": "/control/base.html", "search": "base control", "icon": "fa-solid fa-solid fa-code"}, {"title": "Variables de indicadores", "path": "indicadores/variables.html · página heredada", "href": "/indicadores/variables.html", "search": "variables indicadores histórico", "icon": "fa-solid fa-solid fa-table"}, {"title": "Base, copia", "path": "base copy.html", "href": "/base%20copy.html", "search": "base copy auxiliar", "icon": "fa-solid fa-solid fa-code"}]}]};
+const palette = ["#1769aa","#008272","#744da9","#b45c28","#287b78","#405b87","#3975a4","#8a6c36"];
+const homeHost = document.getElementById("homeBranches");
+const sectionHost = document.getElementById("sections");
+const filter = document.getElementById("filter");
+const counter = document.getElementById("counter");
+const empty = document.getElementById("empty");
+const stage = document.getElementById("treeStage");
+const svg = document.getElementById("branches");
+
+function iconClass(value){return value || "fa-solid fa-file"}
+function makeHome(item){
+ const a=document.createElement("a");a.className="node home-node";a.href=item.href;
+ a.dataset.search=[item.title,item.description,item.search,item.href].join(" ").toLowerCase();
+ a.innerHTML=`<span class="ico"><i class="${iconClass(item.icon)}"></i></span><span><strong></strong><small></small></span>`;
+ a.querySelector("strong").textContent=item.title;a.querySelector("small").textContent=item.description;
+ return a;
+}
+SITE_DATA.home.forEach(item=>homeHost.appendChild(makeHome(item)));
+
+SITE_DATA.sections.forEach((section,index)=>{
+ const group=document.createElement("section");group.className="branch-group";group.style.setProperty("--section-color",palette[index%palette.length]);
+ const head=document.createElement("button");head.type="button";head.className="node section-node";
+ head.innerHTML=`<span class="ico"><i class="fa-solid fa-folder-tree"></i></span><span><strong></strong><small></small></span><i class="fa-solid fa-chevron-down toggle"></i>`;
+ head.querySelector("strong").textContent=section.title;head.querySelector("small").textContent=section.description;
+ const children=document.createElement("div");children.className="children";
+ section.items.forEach(item=>{
+  const a=document.createElement("a");a.className="leaf";a.href=item.href;
+  a.dataset.search=[item.title,item.path,item.search,item.href,section.title].join(" ").toLowerCase();
+  a.innerHTML=`<i class="leaf-ico ${iconClass(item.icon)}"></i><span><strong></strong><small></small></span><i class="fa-solid fa-arrow-up-right-from-square external"></i>`;
+  a.querySelector("strong").textContent=item.title;a.querySelector("small").textContent=item.path;
+  children.appendChild(a);
+ });
+ head.addEventListener("click",()=>{group.classList.toggle("collapsed");drawBranches()});
+ group.append(head,children);sectionHost.appendChild(group);
+});
+
+function normalize(s){return(s||"").toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function runFilter(){
+ const q=normalize(filter.value.trim());let count=0;
+ document.querySelectorAll(".home-node").forEach(n=>{const show=!q||normalize(n.dataset.search).includes(q);n.hidden=!show;if(show)count++});
+ document.querySelectorAll(".branch-group").forEach(g=>{
+  let visible=0;
+  g.querySelectorAll(".leaf").forEach(a=>{const show=!q||normalize(a.dataset.search).includes(q);a.hidden=!show;if(show){visible++;count++}});
+  g.hidden=!!q&&!visible;
+  if(q&&visible)g.classList.remove("collapsed");
+ });
+ counter.textContent=q?`${count} coincidencia${count===1?"":"s"}`:`${count+SITE_DATA.sections.reduce((n,s)=>n+s.items.length,0)} accesos`;
+ empty.style.display=(document.querySelectorAll(".branch-group:not([hidden])").length||document.querySelectorAll(".home-node:not([hidden])").length)?"none":"block";
+ requestAnimationFrame(drawBranches);
+}
+filter.addEventListener("input",runFilter);
+document.getElementById("expandAll").addEventListener("click",()=>{document.querySelectorAll(".branch-group").forEach(g=>g.classList.remove("collapsed"));drawBranches()});
+document.getElementById("collapseAll").addEventListener("click",()=>{document.querySelectorAll(".branch-group").forEach(g=>g.classList.add("collapsed"));drawBranches()});
+
+function center(el){const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();return{x:r.left+r.width/2-s.left,y:r.top+r.height/2-s.top,top:r.top-s.top,bottom:r.bottom-s.top,left:r.left-s.left,right:r.right-s.left}}
+function path(x1,y1,x2,y2){const mid=y1+(y2-y1)*.52;return `M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`;}
+function drawBranches(){
+ const w=stage.scrollWidth,h=stage.scrollHeight;svg.setAttribute("viewBox",`0 0 ${w} ${h}`);svg.setAttribute("width",w);svg.setAttribute("height",h);svg.innerHTML="";
+ const root=document.getElementById("rootNode");if(!root)return;
+ const r=center(root);
+ const homes=[...homeHost.querySelectorAll(".home-node:not([hidden])")];
+ const groups=[...sectionHost.querySelectorAll(".branch-group:not([hidden])")];
+ const visibleTargets=[...homes,...groups.map(g=>g.querySelector(".section-node"))];
+ if(visibleTargets.length){
+  const ys=visibleTargets.map(el=>center(el).top);
+  const trunkY=Math.min(...ys)-18;
+  const trunk=document.createElementNS("http://www.w3.org/2000/svg","path");
+  trunk.setAttribute("class","branch");trunk.setAttribute("d",`M ${r.x} ${r.bottom} V ${trunkY}`);svg.appendChild(trunk);
+  const xs=visibleTargets.map(el=>center(el).x);
+  const branch=document.createElementNS("http://www.w3.org/2000/svg","path");
+  branch.setAttribute("class","branch");branch.setAttribute("d",`M ${Math.min(r.x,...xs)} ${trunkY} H ${Math.max(r.x,...xs)}`);svg.appendChild(branch);
+  visibleTargets.forEach(el=>{const p=center(el);const line=document.createElementNS("http://www.w3.org/2000/svg","path");line.setAttribute("class","branch");line.setAttribute("d",`M ${p.x} ${trunkY} V ${p.top}`);svg.appendChild(line)});
+ }
+ groups.forEach(g=>{
+  const head=g.querySelector(".section-node"),hp=center(head);
+  const leaves=[...g.querySelectorAll(".leaf:not([hidden])")];
+  if(!leaves.length||g.classList.contains("collapsed"))return;
+  leaves.forEach(leaf=>{
+   const p=center(leaf),line=document.createElementNS("http://www.w3.org/2000/svg","path");
+   line.setAttribute("class","branch soft");line.setAttribute("d",path(hp.x,hp.bottom,p.left-1,p.y));svg.appendChild(line);
+  });
+ });
+}
+if("ResizeObserver"in window)new ResizeObserver(()=>drawBranches()).observe(stage);
+window.addEventListener("resize",drawBranches);
+window.addEventListener("load",()=>{runFilter();drawBranches()});
+runFilter();
+</script>
+</body>
+</html>
