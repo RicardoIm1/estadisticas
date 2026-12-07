@@ -69,6 +69,24 @@ main{max-width:1800px;margin:auto;padding:26px clamp(14px,3vw,42px) 60px}
 .leaf strong{display:block;font-size:.79rem;font-weight:650;line-height:1.3}
 .leaf small{display:block;color:var(--muted);font-size:.67rem;margin-top:2px;overflow-wrap:anywhere}
 .leaf .external{font-size:.63rem;color:#8da9b9;opacity:.7}
+
+.node[data-tip], .leaf[data-tip]{position:relative}
+.node[data-tip]::after,.leaf[data-tip]::after{
+ content:attr(data-tip);position:absolute;z-index:20;left:50%;bottom:calc(100% + 11px);
+ transform:translate(-50%,6px);width:max-content;max-width:min(300px,78vw);
+ padding:10px 12px;border:1px solid #7dacbf66;border-radius:10px;
+ background:#0c1722;color:#eaf3f8;box-shadow:0 12px 28px rgba(0,0,0,.38);
+ font:500 .76rem/1.45 "DM Sans",sans-serif;white-space:normal;text-align:left;
+ opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s,transform .16s,visibility .16s
+}
+.node[data-tip]:hover::after,.node[data-tip]:focus-visible::after,
+.leaf[data-tip]:hover::after,.leaf[data-tip]:focus-visible::after{
+ opacity:1;visibility:visible;transform:translate(-50%,0)
+}
+.leaf[data-tip]::after{left:28px;bottom:calc(100% + 8px);transform:translateY(5px);max-width:min(320px,76vw)}
+.leaf[data-tip]:hover::after,.leaf[data-tip]:focus-visible::after{transform:translateY(0)}
+@media(hover:none){.node[data-tip]::after,.leaf[data-tip]::after{display:none}}
+
 .branch-group.collapsed .children{display:none}
 .branch-group[hidden],.home-node[hidden],.leaf[hidden]{display:none!important}
 .empty{display:none;text-align:center;color:var(--muted);padding:40px 15px;border:1px dashed #ffffff2c;border-radius:14px}
@@ -135,6 +153,7 @@ function iconClass(value){return value || "fa-solid fa-file"}
 function makeHome(item){
  const a=document.createElement("a");a.className="node home-node";a.href=item.href;
  a.dataset.search=[item.title,item.description,item.search,item.href].join(" ").toLowerCase();
+ a.dataset.tip=item.description || `Acceso al módulo: ${item.title}.`;
  a.innerHTML=`<span class="ico"><i class="${iconClass(item.icon)}"></i></span><span><strong></strong><small></small></span>`;
  a.querySelector("strong").textContent=item.title;a.querySelector("small").textContent=item.description;
  return a;
@@ -146,10 +165,13 @@ SITE_DATA.sections.forEach((section,index)=>{
  const head=document.createElement("button");head.type="button";head.className="node section-node";
  head.innerHTML=`<span class="ico"><i class="fa-solid fa-folder-tree"></i></span><span><strong></strong><small></small></span><i class="fa-solid fa-chevron-down toggle"></i>`;
  head.querySelector("strong").textContent=section.title;head.querySelector("small").textContent=section.description;
+ head.dataset.tip=section.description ? `${section.title}: ${section.description}. Pulsa para desplegar sus páginas.` : `Pulsa para desplegar las páginas de ${section.title}.`;
  const children=document.createElement("div");children.className="children";
  section.items.forEach(item=>{
   const a=document.createElement("a");a.className="leaf";a.href=item.href;
   a.dataset.search=[item.title,item.path,item.search,item.href,section.title].join(" ").toLowerCase();
+ const keywords=(item.search || "").split(/\s+/).filter(Boolean).join(" ");
+ a.dataset.tip=keywords ? `${item.title}. Contenido relacionado: ${keywords}. Ruta: ${item.path}.` : `Abrir ${item.title}. Ruta: ${item.path}.`;
   a.innerHTML=`<i class="leaf-ico ${iconClass(item.icon)}"></i><span><strong></strong><small></small></span><i class="fa-solid fa-arrow-up-right-from-square external"></i>`;
   a.querySelector("strong").textContent=item.title;a.querySelector("small").textContent=item.path;
   children.appendChild(a);
