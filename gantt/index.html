@@ -293,12 +293,41 @@
     }
 
     /* Único responsable del desplazamiento del gráfico */
+    /* Franja fija de encabezados: año y meses */
+    #gantt-date-fixed {
+      display: none;
+      flex: 0 0 60px;
+      height: 60px;
+      min-height: 60px;
+      overflow: hidden;
+      position: relative;
+      z-index: 30;
+      background: rgba(44, 62, 80, 0.98);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* SVG clonado del encabezado */
+    #gantt-date-fixed svg {
+      display: block;
+      height: 60px;
+      max-height: 60px;
+      overflow: hidden;
+    }
+
+    /* Área desplazable del gráfico */
     #gantt-chart .gantt-container {
-      height: 100%;
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      height: auto;
       max-height: none;
       overflow: auto;
       scrollbar-width: none;
       -ms-overflow-style: none;
+    }
+
+    #gantt-chart .gantt-container::-webkit-scrollbar {
+      display: none;
     }
 
     #gantt-chart .gantt-container::-webkit-scrollbar {
@@ -961,6 +990,77 @@
       console.log("✅ Estadísticas actualizadas");
     }
 
+    // ===== ENCABEZADO FIJO: AÑO Y MESES =====
+    function crearEncabezadoFijo() {
+      const chart = document.getElementById("gantt-chart");
+      const scroll = chart.querySelector(".gantt-container");
+      const originalSvg = chart.querySelector("svg.gantt");
+
+      if (!scroll || !originalSvg) return;
+
+      const dateGroup = originalSvg.querySelector("g.date");
+
+      if (!dateGroup) return;
+
+      let fixed = document.getElementById("gantt-date-fixed");
+
+      if (!fixed) {
+        fixed = document.createElement("div");
+        fixed.id = "gantt-date-fixed";
+        chart.insertBefore(fixed, scroll);
+      }
+
+      // Obtener el ancho real del contenido horizontal
+      const viewBox = originalSvg.viewBox.baseVal;
+      const widthAttr = parseFloat(originalSvg.getAttribute("width"));
+
+      const svgWidth =
+        viewBox.width > 0
+          ? viewBox.width
+          : widthAttr > 0
+            ? widthAttr
+            : scroll.scrollWidth;
+
+      // Crear SVG independiente para las dos líneas de fechas
+      const headerSvg = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+      );
+
+      headerSvg.setAttribute("width", svgWidth);
+      headerSvg.setAttribute("height", "60");
+      headerSvg.setAttribute(
+        "viewBox",
+        `0 0 ${svgWidth} 60`
+      );
+      headerSvg.setAttribute("preserveAspectRatio", "none");
+
+      // Copiar el grupo completo: años y meses
+      const clonedGroup = dateGroup.cloneNode(true);
+
+      headerSvg.appendChild(clonedGroup);
+
+      fixed.replaceChildren(headerSvg);
+      fixed.style.display = "block";
+
+      // Sincronizar desplazamiento horizontal
+      const sincronizar = () => {
+        clonedGroup.setAttribute(
+          "transform",
+          `translate(${-scroll.scrollLeft}, 0)`
+        );
+      };
+
+      if (scroll._ganttDateSync) {
+        scroll.removeEventListener("scroll", scroll._ganttDateSync);
+      }
+
+      scroll._ganttDateSync = sincronizar;
+      scroll.addEventListener("scroll", sincronizar);
+
+      sincronizar();
+    }
+
     function renderGantt(tasks) {
       const container = document.getElementById("gantt-chart");
       console.log("🎨 Renderizando Gantt con:", tasks.length, "tareas");
@@ -1025,20 +1125,26 @@
         },
       });
 
-      // Ajustar altura
+      // Ajustar altura y crear encabezado fijo
       setTimeout(() => {
         const svg = container.querySelector("svg.gantt");
+
         if (svg && tasks) {
           const rowHeight = 28;
-          const headerHeight = 30;
+          const headerHeight = 60;
           const minHeight = 450;
+
           const calculatedHeight = Math.max(
             minHeight,
             tasks.length * rowHeight + headerHeight + 60,
           );
+
           svg.style.minHeight = calculatedHeight + "px";
         }
-      }, 100);
+
+        crearEncabezadoFijo();
+
+      }, 150);
 
       console.log("✅ Gantt renderizado");
     }
