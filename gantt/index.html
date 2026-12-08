@@ -5,19 +5,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Diagrama de Gantt - Estadísticas y Archivo Clínico</title>
+
   <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
   <link rel="icon" href="../img/favicon.ico" type="image/x-icon" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <!-- Tus estilos principales -->
   <link href="../main_css/estilos.css" rel="stylesheet" />
 
-  <!-- Librería Gantt -->
   <script src="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.css" />
 
   <style>
-    /* Estilos específicos para la página Gantt */
     .gantt-page {
       background: linear-gradient(135deg,
           var(--color-primary),
@@ -55,15 +52,14 @@
       font-size: 1.8rem;
     }
 
-    .user-controls {
+    .user-controls,
+    .user-info {
       display: flex;
       align-items: center;
       gap: 12px;
     }
 
     .user-info {
-      display: flex;
-      align-items: center;
       gap: 8px;
       color: rgba(255, 255, 255, 0.9);
       font-size: 0.9rem;
@@ -74,7 +70,6 @@
       color: var(--color-accent);
     }
 
-    /* Panel de controles avanzados */
     .controls-panel {
       display: flex;
       flex-wrap: wrap;
@@ -100,13 +95,17 @@
       margin-bottom: 5px;
     }
 
-    /* Controles de vista */
-    .view-controls {
+    .view-controls,
+    .filter-controls,
+    .zoom-controls {
       display: flex;
       gap: 8px;
     }
 
-    .view-btn {
+    .view-btn,
+    .filter-btn,
+    .zoom-btn,
+    .date-btn {
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.3);
       color: rgba(255, 255, 255, 0.8);
@@ -120,7 +119,15 @@
       white-space: nowrap;
     }
 
-    .view-btn:hover {
+    .zoom-btn,
+    .date-btn {
+      padding: 8px 12px;
+    }
+
+    .view-btn:hover,
+    .filter-btn:hover,
+    .zoom-btn:hover,
+    .date-btn:hover {
       background: rgba(255, 255, 255, 0.15);
       transform: translateY(-1px);
     }
@@ -132,33 +139,10 @@
       box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
     }
 
-    .view-btn i {
+    .view-btn i,
+    .filter-btn i {
       margin-right: 6px;
       font-size: 0.9rem;
-    }
-
-    /* Filtros y controles adicionales */
-    .filter-controls {
-      display: flex;
-      gap: 8px;
-    }
-
-    .filter-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: rgba(255, 255, 255, 0.8);
-      padding: 8px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 500;
-      transition: all 0.3s ease;
-      backdrop-filter: blur(10px);
-    }
-
-    .filter-btn:hover {
-      background: rgba(255, 255, 255, 0.15);
-      transform: translateY(-1px);
     }
 
     .filter-btn.active {
@@ -177,56 +161,10 @@
       border-color: var(--color-error);
     }
 
-    /* Zoom controls */
-    .zoom-controls {
-      display: flex;
-      gap: 8px;
-    }
-
-    .zoom-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: rgba(255, 255, 255, 0.8);
-      padding: 8px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 500;
-      transition: all 0.3s ease;
-      backdrop-filter: blur(10px);
-    }
-
-    .zoom-btn:hover {
-      background: rgba(255, 255, 255, 0.15);
-      transform: translateY(-1px);
-    }
-
-    .zoom-btn:active {
-      transform: translateY(0);
-    }
-
-    /* Date navigation */
     .date-nav {
       display: flex;
       align-items: center;
       gap: 10px;
-    }
-
-    .date-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: rgba(255, 255, 255, 0.8);
-      padding: 8px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      transition: all 0.3s ease;
-      backdrop-filter: blur(10px);
-    }
-
-    .date-btn:hover {
-      background: rgba(255, 255, 255, 0.15);
-      transform: translateY(-1px);
     }
 
     .today-btn {
@@ -238,88 +176,44 @@
       background: rgba(46, 204, 113, 0.3);
     }
 
+    /* Contenedor principal del Gantt */
     #gantt-container {
-      flex: 1;
       display: flex;
       flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
       background: rgba(255, 255, 255, 0.1);
       border-radius: 16px;
       padding: 20px;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.2);
-      min-height: 0;
-      overflow: hidden;
     }
 
-    /* ===== OCULTAR SCROLL PERO MANTENER FUNCIONALIDAD ===== */
-
-    /* Para todos los navegadores */
+    /*
+      IMPORTANTE:
+      El encabezado fijo se superpone al gráfico.
+      No ocupa espacio en el flujo flex y no reduce
+      la altura disponible para el desplazamiento.
+    */
     #gantt-chart {
-      scrollbar-width: none !important;
-      /* Firefox */
-      -ms-overflow-style: none !important;
-      /* IE/Edge */
-    }
-
-    /* Para Chrome, Safari, Opera */
-    #gantt-chart::-webkit-scrollbar {
-      display: none !important;
-      width: 0 !important;
-      height: 0 !important;
-    }
-
-
-    #gantt-container {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      min-height: 0;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      overflow: hidden;
-    }
-
-    /* Zona que contiene el Gantt */
-    #gantt-chart {
-      flex: 1;
-      min-height: 0;
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    /* Único responsable del desplazamiento del gráfico */
-    /* Franja fija de encabezados: año y meses */
-    #gantt-date-fixed {
-      display: none;
-      flex: 0 0 60px;
-      height: 60px;
-      min-height: 60px;
-      overflow: hidden;
       position: relative;
-      z-index: 30;
-      background: rgba(44, 62, 80, 0.98);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.25);
-    }
-
-    /* SVG clonado del encabezado */
-    #gantt-date-fixed svg {
-      display: block;
-      height: 60px;
-      max-height: 60px;
-      overflow: hidden;
-    }
-
-    /* Área desplazable del gráfico */
-    #gantt-chart .gantt-container {
       flex: 1;
       min-height: 0;
       min-width: 0;
-      height: auto;
+      overflow: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    /*
+      Este es el único contenedor que desplaza
+      vertical y horizontalmente las tareas.
+    */
+    #gantt-chart .gantt-container {
+      width: 100%;
+      height: 100%;
       max-height: none;
       overflow: auto;
       scrollbar-width: none;
@@ -328,41 +222,46 @@
 
     #gantt-chart .gantt-container::-webkit-scrollbar {
       display: none;
+      width: 0;
+      height: 0;
     }
 
-    #gantt-chart .gantt-container::-webkit-scrollbar {
+    /*
+      Ocultar solamente el encabezado original.
+      El encabezado clonado permanece visible
+      fuera de .gantt-container.
+    */
+    #gantt-chart .gantt-container svg.gantt>g.date {
+      visibility: hidden;
+    }
+
+    /*
+      Encabezado fijo superpuesto.
+      No participa en el cálculo de altura del gráfico.
+    */
+    #gantt-date-fixed {
       display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 60px;
+      overflow: hidden;
+      z-index: 50;
+      pointer-events: none;
+      background: rgba(44, 62, 80, 0.98);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25);
     }
 
-    /* Las estadísticas y el pie conservan su espacio */
+    #gantt-date-fixed svg {
+      display: block;
+      height: 60px;
+      max-height: 60px;
+      overflow: hidden;
+    }
+
     .stats-panel,
     #gantt-footer {
       flex-shrink: 0;
-    }
-
-
-    /* Para el contenido interno del Gantt */
-    #gantt-chart svg.gantt {
-      scrollbar-width: none !important;
-      -ms-overflow-style: none !important;
-    }
-
-    #gantt-chart svg.gantt::-webkit-scrollbar {
-      display: none !important;
-      width: 0 !important;
-      height: 0 !important;
-    }
-
-    /* Si hay algún contenedor con overflow */
-    .contenido {
-      scrollbar-width: none !important;
-      -ms-overflow-style: none !important;
-    }
-
-    .contenido::-webkit-scrollbar {
-      display: none !important;
-      width: 0 !important;
-      height: 0 !important;
     }
 
     #gantt-footer {
@@ -370,12 +269,11 @@
       padding: 12px 15px;
       text-align: center;
       border-top: 1px solid rgba(255, 255, 255, 0.2);
-      flex-shrink: 0;
       color: rgba(255, 255, 255, 0.8);
       font-size: 0.9rem;
     }
 
-    /* Personalización del Gantt para integrarse con el tema */
+    /* Personalización visual del Gantt */
     .gantt .row {
       height: 28px !important;
     }
@@ -422,6 +320,19 @@
       fill: rgba(255, 255, 255, 0.1);
     }
 
+    .gantt .bar-label.big {
+      fill: #ffdd00 !important;
+      font-weight: 700 !important;
+      font-size: 12px !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+      letter-spacing: 0.3px !important;
+    }
+
+    .gantt .critical .bar-label.big {
+      fill: #ffffff !important;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7) !important;
+    }
+
     .loading,
     .error {
       text-align: center;
@@ -449,7 +360,7 @@
       color: var(--color-error);
     }
 
-    /* Stats panel */
+    /* Estadísticas */
     .stats-panel {
       display: flex;
       gap: 20px;
@@ -478,32 +389,13 @@
       color: rgba(255, 255, 255, 0.7);
     }
 
-    /* ===== COLOR CONTRASTANTE PARA ETIQUETAS DE BARRAS ===== */
-    .gantt .bar-label.big {
-      fill: #ffdd00 !important;
-      /* Amarillo vibrante para contraste */
-      font-weight: 700 !important;
-      font-size: 12px !important;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
-      letter-spacing: 0.3px !important;
-    }
-
-    /* Si quieres que las etiquetas de las barras críticas también contrasten */
-    .gantt .critical .bar-label.big {
-      fill: #ffffff !important;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7) !important;
-    }
-
-    /* ===== POPUP LEGIBLE - VERSIÓN MEJORADA ===== */
-
-    /* Contenedor principal del popup */
+    /* Popup */
     .popup-wrapper {
       background: rgba(15, 23, 42, 0.75) !important;
       backdrop-filter: blur(20px) !important;
       -webkit-backdrop-filter: blur(20px) !important;
       border-radius: 16px !important;
       border: 1px solid rgba(255, 255, 255, 0.12) !important;
-      /* Borde sutil, NO negro */
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6) !important;
       padding: 0 !important;
       pointer-events: none !important;
@@ -513,7 +405,6 @@
       overflow: hidden !important;
     }
 
-    /* Eliminar el padding interno y bordes de la librería */
     .popup-wrapper .popup {
       background: transparent !important;
       border: none !important;
@@ -522,12 +413,10 @@
       color: white !important;
     }
 
-    /* ===== CONTENIDO INTERNO ===== */
     .popup-content {
       padding: 18px 20px !important;
     }
 
-    /* Título */
     .popup-title {
       font-size: 17px !important;
       font-weight: 700 !important;
@@ -539,7 +428,6 @@
       letter-spacing: 0.3px !important;
     }
 
-    /* Filas de información */
     .popup-row {
       display: flex !important;
       justify-content: space-between !important;
@@ -559,14 +447,12 @@
       font-weight: 600 !important;
     }
 
-    /* Valor de progreso - AMARILLO para mejor contraste */
     .popup-row .value.progress {
       color: #ffd93d !important;
       font-weight: 700 !important;
       font-size: 15px !important;
     }
 
-    /* Ruta Crítica - ROJO claro con ícono */
     .popup-critical {
       margin-top: 8px !important;
       padding-top: 8px !important;
@@ -584,31 +470,50 @@
       color: #ff6b6b !important;
     }
 
-    /* Dependencias - AMARILLO */
     .popup-row .value.dependencies {
       color: #ffd93d !important;
       font-weight: 600 !important;
     }
 
-    /* Flecha del popup - OCULTA */
     .popup-wrapper .pointer {
       display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .gantt-page {
+        padding: 0.75rem;
+      }
+
+      #gantt-container {
+        padding: 10px;
+      }
+
+      .controls-panel {
+        padding: 10px;
+      }
+
+      .stats-panel {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
     }
   </style>
 </head>
 
 <body class="gantt-page">
   <div class="glass" id="dashboard">
+
     <div class="header">
       <div class="logo">
         <a href="https://estadisticas-flax.vercel.app/">
-          <img src="../img/logo-hrpv.png" alt="Logo" width="120" /></a>
+          <img src="../img/logo-hrpv.png" alt="Logo" width="120" />
+        </a>
       </div>
+
       <div>
         <div class="usuario">
           <i class="fa-solid fa-user-circle"></i>
           <span id="user-info"></span>
-          <!-- Botón de cerrar sesión -->
           <button onclick="cerrarSesion()" class="btn-salir-ultra">
             Salir
           </button>
@@ -616,80 +521,91 @@
       </div>
     </div>
 
-    <!-- Panel de controles avanzados -->
+    <!-- Controles -->
     <div class="controls-panel">
-      <!-- Vistas de tiempo -->
+
       <div class="control-group">
         <div class="control-label">
           <i class="fa-solid fa-calendar"></i> VISTA DE TIEMPO
         </div>
+
         <div class="view-controls">
-          <button class="view-btn" onclick="cambiarVista('Day')">
+          <button class="view-btn" onclick="cambiarVista('Day', this)">
             <i class="fa-solid fa-calendar-day"></i> Día
           </button>
-          <button class="view-btn" onclick="cambiarVista('Week')">
+
+          <button class="view-btn" onclick="cambiarVista('Week', this)">
             <i class="fa-solid fa-calendar-week"></i> Semana
           </button>
-          <button class="view-btn active" onclick="cambiarVista('Month')">
+
+          <button class="view-btn active" onclick="cambiarVista('Month', this)">
             <i class="fa-solid fa-calendar-alt"></i> Mes
           </button>
-          <button class="view-btn" onclick="cambiarVista('Quarter')">
+
+          <button class="view-btn" onclick="cambiarVista('Quarter', this)">
             <i class="fa-solid fa-calendar"></i> Trimestre
           </button>
         </div>
       </div>
 
-      <!-- Navegación de fecha -->
       <div class="control-group">
         <div class="control-label">
           <i class="fa-solid fa-arrows-left-right"></i> NAVEGACIÓN
         </div>
+
         <div class="date-nav">
           <button class="date-btn" onclick="navegarFecha('prev')">
             <i class="fa-solid fa-chevron-left"></i>
           </button>
+
           <button class="date-btn today-btn" onclick="irAHoy()">
             <i class="fa-solid fa-bullseye"></i> Hoy
           </button>
+
           <button class="date-btn" onclick="navegarFecha('next')">
             <i class="fa-solid fa-chevron-right"></i>
           </button>
         </div>
       </div>
 
-      <!-- Filtros -->
       <div class="control-group">
         <div class="control-label">
           <i class="fa-solid fa-filter"></i> FILTROS
         </div>
+
         <div class="filter-controls">
           <button class="filter-btn active" data-filter="todas" onclick="aplicarFiltro('todas', this)">
             <i class="fa-solid fa-layer-group"></i> Todas
           </button>
+
           <button class="filter-btn" data-filter="completadas" onclick="aplicarFiltro('completadas', this)">
             <i class="fa-solid fa-check-circle"></i> Completadas
           </button>
+
           <button class="filter-btn" data-filter="pendientes" onclick="aplicarFiltro('pendientes', this)">
             <i class="fa-solid fa-clock"></i> Pendientes
           </button>
+
           <button class="filter-btn critical" data-filter="criticas" onclick="aplicarFiltro('criticas', this)">
             <i class="fa-solid fa-fire"></i> Críticas
           </button>
         </div>
       </div>
 
-      <!-- Zoom -->
       <div class="control-group">
         <div class="control-label">
           <i class="fa-solid fa-magnifying-glass"></i> ZOOM
         </div>
+
         <div class="zoom-controls">
           <button class="zoom-btn" onclick="ajustarZoom('out')">
             <i class="fa-solid fa-minus"></i>
           </button>
+
           <button class="zoom-btn" onclick="ajustarZoom('reset')">
             <i class="fa-solid fa-expand"></i> 100%
           </button>
+
           <button class="zoom-btn" onclick="ajustarZoom('in')">
             <i class="fa-solid fa-plus"></i>
           </button>
@@ -697,7 +613,9 @@
       </div>
     </div>
 
+    <!-- Gantt -->
     <div id="gantt-container">
+
       <div id="gantt-chart">
         <div class="loading">
           <i class="fa-solid fa-spinner fa-spin-pulse"></i>
@@ -705,24 +623,28 @@
         </div>
       </div>
 
-      <!-- Panel de estadísticas -->
+      <!-- Estadísticas -->
       <div class="stats-panel">
         <div class="stat-item">
           <div class="stat-value" id="stat-total">0</div>
           <div class="stat-label">Total Tareas</div>
         </div>
+
         <div class="stat-item">
           <div class="stat-value" id="stat-completadas">0</div>
           <div class="stat-label">Completadas</div>
         </div>
+
         <div class="stat-item">
           <div class="stat-value" id="stat-pendientes">0</div>
           <div class="stat-label">Pendientes</div>
         </div>
+
         <div class="stat-item">
           <div class="stat-value" id="stat-criticas">0</div>
           <div class="stat-label">Ruta Crítica</div>
         </div>
+
         <div class="stat-item">
           <div class="stat-value" id="stat-progreso">0%</div>
           <div class="stat-label">Progreso General</div>
@@ -730,10 +652,14 @@
       </div>
 
       <footer id="gantt-footer">
-        <p id="footerText">Hecho con ❤️ por <a href="https://elbarrio.me/jr/" id="footerLink" target="_blank"
-            rel="noopener noreferrer" style="color: inherit; text-decoration: none;">Ricardo</a> · <span
-            id="footerYear"></span></p>
+        <p id="footerText">
+          Hecho con ❤️ por
+          <a href="https://elbarrio.me/jr/" id="footerLink" target="_blank" rel="noopener noreferrer"
+            style="color: inherit; text-decoration: none;">Ricardo</a>
+          · <span id="footerYear"></span>
+        </p>
       </footer>
+
     </div>
   </div>
 
@@ -743,23 +669,29 @@
     let filtroActual = "todas";
     let nivelZoom = 1;
     let tareasOriginales = [];
+    let tareasActuales = [];
+
     const GAS_URL =
       "https://script.google.com/macros/s/AKfycbwySGHSlPskFLu2iz7E3_bNLO394GQpXQ615vpZhXcIZbgxo-TTgXPvwxuqbiMGUc12/exec";
 
-    function cambiarVista(vista) {
+
+    // ==========================================
+    // CAMBIAR VISTA
+    // ==========================================
+    function cambiarVista(vista, boton) {
       vistaActual = vista;
 
-      // Actualizar botones activos
       document.querySelectorAll(".view-btn").forEach((btn) => {
         btn.classList.remove("active");
       });
-      event.target.classList.add("active");
 
-      // Si el Gantt ya está cargado, cambiar la vista
+      if (boton) {
+        boton.classList.add("active");
+      }
+
       if (gantt) {
         gantt.change_view_mode(vista);
 
-        // Ajustar altura después de cambiar vista
         setTimeout(() => {
           ajustarAlturaGantt();
           crearEncabezadoFijo();
@@ -767,235 +699,37 @@
       }
     }
 
+
+    // ==========================================
+    // AJUSTAR ALTURA DEL GRÁFICO
+    // ==========================================
     function ajustarAlturaGantt() {
       const container = document.getElementById("gantt-chart");
       const svg = container.querySelector("svg.gantt");
-      if (svg && window.tareasActuales) {
-        const rowHeight = 28;
-        const headerHeight = 30;
-        const minHeight = 450;
-        const calculatedHeight = Math.max(
-          minHeight,
-          window.tareasActuales.length * rowHeight + headerHeight + 60,
-        );
 
-        svg.style.minHeight = calculatedHeight + "px";
-      }
+      if (!svg || !tareasActuales.length) return;
+
+      const rowHeight = 28;
+      const headerHeight = 60;
+      const minHeight = 450;
+
+      const calculatedHeight = Math.max(
+        minHeight,
+        tareasActuales.length * rowHeight + headerHeight + 60
+      );
+
+      svg.style.minHeight = calculatedHeight + "px";
     }
 
-    // ========== NAVEGACIÓN DE FECHA ==========
-    function navegarFecha(direccion) {
-      if (!gantt) return;
 
-      const incrementos = {
-        Day: 1,
-        Week: 7,
-        Month: 30,
-        Quarter: 90,
-      };
-
-      const incremento = incrementos[vistaActual] || 30;
-      const actualScroll = gantt.gantt.scroll_x;
-      const nuevoScroll =
-        direccion === "next"
-          ? actualScroll + incremento * 50
-          : actualScroll - incremento * 50;
-
-      gantt.gantt.scroll_x = Math.max(0, nuevoScroll);
-      gantt.refresh(gantt.tasks);
-      setTimeout(crearEncabezadoFijo, 150);
-    }
-
-    function irAHoy() {
-      if (!gantt) return;
-      gantt.gantt.scroll_x = 0;
-      gantt.refresh(gantt.tasks);
-      setTimeout(crearEncabezadoFijo, 150);
-    }
-
-    // ========== FILTROS ==========
-    function aplicarFiltro(tipo, elemento) {
-      filtroActual = tipo;
-
-      // Actualizar botones activos
-      document.querySelectorAll(".filter-btn").forEach((btn) => {
-        btn.classList.remove("active");
-      });
-      elemento.classList.add("active");
-
-      if (tareasOriginales.length === 0) return;
-
-      let tareasFiltradas;
-      switch (tipo) {
-        case "completadas":
-          tareasFiltradas = tareasOriginales.filter(
-            (t) => t.progress === 100,
-          );
-          break;
-        case "pendientes":
-          tareasFiltradas = tareasOriginales.filter((t) => t.progress < 100);
-          break;
-        case "criticas":
-          tareasFiltradas = tareasOriginales.filter(
-            (t) => t.custom_class === "critical",
-          );
-          break;
-        default:
-          tareasFiltradas = tareasOriginales;
-      }
-
-      renderGantt(tareasFiltradas);
-      actualizarEstadisticas(tareasFiltradas);
-    }
-
-    // ========== ZOOM ==========
-    function ajustarZoom(accion) {
-      const container = document.getElementById("gantt-chart");
-      const svg = container.querySelector("svg.gantt");
-
-      if (!svg) return;
-
-      switch (accion) {
-        case "in":
-          nivelZoom = Math.min(2, nivelZoom + 0.1);
-          break;
-        case "out":
-          nivelZoom = Math.max(0.5, nivelZoom - 0.1);
-          break;
-        case "reset":
-          nivelZoom = 1;
-          break;
-      }
-
-      svg.style.transform = `scale(${nivelZoom})`;
-      svg.style.transformOrigin = "0 0";
-    }
-
-    // ========== CARGAR Y RENDERIZAR GANTT ==========
-    function cargarTareas() {
-      const container = document.getElementById("gantt-chart");
-
-      container.innerHTML = `
-        <div class="loading">
-          <i class="fa-solid fa-spinner fa-spin-pulse"></i>
-          Cargando tareas...
-        </div>
-      `;
-
-      const callbackName = "ganttCallback_" + Date.now();
-
-      window[callbackName] = function (data) {
-        console.log("📊 Datos recibidos:", data);
-
-        // Limpiar callback
-        delete window[callbackName];
-        const scriptElement = document.querySelector(
-          `script[src*="${callbackName}"]`,
-        );
-        if (scriptElement && scriptElement.parentNode) {
-          scriptElement.parentNode.removeChild(scriptElement);
-        }
-
-        if (data && data.error) {
-          mostrarError(new Error(data.error));
-        } else if (!data || data.length === 0) {
-          mostrarError(
-            new Error(
-              "No se encontraron tareas. La hoja puede estar vacía o el formato es incorrecto.",
-            ),
-          );
-        } else {
-          tareasOriginales = data;
-          // Aplicar filtro inicial sin evento
-          aplicarFiltroInicial();
-        }
-      };
-
-      // Crear script JSONP
-      const script = document.createElement("script");
-      script.src = `${GAS_URL}?callback=${callbackName}&v=${Date.now()}`;
-      console.log("🔗 URL JSONP:", script.src);
-
-      script.onerror = function () {
-        console.error("❌ Error cargando script JSONP");
-        mostrarError(new Error("Error de conexión con el servidor."));
-        delete window[callbackName];
-      };
-
-      document.head.appendChild(script);
-
-      // Timeout
-      setTimeout(() => {
-        if (window[callbackName]) {
-          console.log("⏰ Timeout - No se recibió respuesta");
-          mostrarError(new Error("Timeout: El servidor no respondió."));
-          delete window[callbackName];
-
-          const scriptElement = document.querySelector(
-            `script[src*="${callbackName}"]`,
-          );
-          if (scriptElement) scriptElement.remove();
-        }
-      }, 15000);
-    }
-
-    // Función para aplicar filtro inicial sin evento
-    function aplicarFiltroInicial() {
-      let tareasFiltradas;
-      switch (filtroActual) {
-        case "completadas":
-          tareasFiltradas = tareasOriginales.filter(
-            (t) => t.progress === 100,
-          );
-          break;
-        case "pendientes":
-          tareasFiltradas = tareasOriginales.filter((t) => t.progress < 100);
-          break;
-        case "criticas":
-          tareasFiltradas = tareasOriginales.filter(
-            (t) => t.custom_class === "critical",
-          );
-          break;
-        default:
-          tareasFiltradas = tareasOriginales;
-      }
-
-      renderGantt(tareasFiltradas);
-      actualizarEstadisticas(tareasFiltradas);
-    }
-
-    function actualizarEstadisticas(tasks) {
-      console.log("📈 Actualizando estadísticas con:", tasks);
-
-      const total = tasks.length;
-      const completadas = tasks.filter((t) => t.progress === 100).length;
-      const pendientes = tasks.filter((t) => t.progress < 100).length;
-      const criticas = tasks.filter(
-        (t) => t.custom_class === "critical",
-      ).length;
-      const progreso =
-        total > 0 ? Math.round((completadas / total) * 100) : 0;
-
-      console.log("📊 Stats:", {
-        total,
-        completadas,
-        pendientes,
-        criticas,
-        progreso,
-      });
-
-      document.getElementById("stat-total").textContent = total;
-      document.getElementById("stat-completadas").textContent = completadas;
-      document.getElementById("stat-pendientes").textContent = pendientes;
-      document.getElementById("stat-criticas").textContent = criticas;
-      document.getElementById("stat-progreso").textContent = `${progreso}%`;
-
-      console.log("✅ Estadísticas actualizadas");
-    }
-
-    // ===== ENCABEZADO FIJO: AÑO Y MESES =====
+    // ==========================================
+    // ENCABEZADO FIJO: AÑO Y MESES
+    // ==========================================
     function crearEncabezadoFijo() {
       const chart = document.getElementById("gantt-chart");
+
+      if (!chart) return;
+
       const scroll = chart.querySelector(".gantt-container");
       const originalSvg = chart.querySelector("svg.gantt");
 
@@ -1010,21 +744,26 @@
       if (!fixed) {
         fixed = document.createElement("div");
         fixed.id = "gantt-date-fixed";
-        chart.insertBefore(fixed, scroll);
+
+        // Se agrega como capa superpuesta.
+        // No se inserta dentro del área desplazable.
+        chart.appendChild(fixed);
       }
 
-      // Obtener el ancho real del contenido horizontal
+      // Ancho interno del SVG original.
       const viewBox = originalSvg.viewBox.baseVal;
-      const widthAttr = parseFloat(originalSvg.getAttribute("width"));
+      const widthAttribute = parseFloat(
+        originalSvg.getAttribute("width")
+      );
 
       const svgWidth =
-        viewBox.width > 0
+        (viewBox && viewBox.width > 0)
           ? viewBox.width
-          : widthAttr > 0
-            ? widthAttr
+          : (widthAttribute > 0)
+            ? widthAttribute
             : scroll.scrollWidth;
 
-      // Crear SVG independiente para las dos líneas de fechas
+      // Crear SVG independiente para el encabezado.
       const headerSvg = document.createElementNS(
         "http://www.w3.org/2000/svg",
         "svg"
@@ -1038,15 +777,19 @@
       );
       headerSvg.setAttribute("preserveAspectRatio", "none");
 
-      // Copiar el grupo completo: años y meses
+      // Copiar el grupo que contiene AÑO y MESES.
       const clonedGroup = dateGroup.cloneNode(true);
 
       headerSvg.appendChild(clonedGroup);
 
+      // Reemplazar el encabezado anterior.
       fixed.replaceChildren(headerSvg);
+
+      // El ancho visible corresponde al área del gráfico.
+      fixed.style.width = scroll.clientWidth + "px";
       fixed.style.display = "block";
 
-      // Sincronizar desplazamiento horizontal
+      // Sincronizar desplazamiento horizontal.
       const sincronizar = () => {
         clonedGroup.setAttribute(
           "transform",
@@ -1054,19 +797,314 @@
         );
       };
 
+      // Evitar acumular eventos al reconstruir el encabezado.
       if (scroll._ganttDateSync) {
-        scroll.removeEventListener("scroll", scroll._ganttDateSync);
+        scroll.removeEventListener(
+          "scroll",
+          scroll._ganttDateSync
+        );
       }
 
       scroll._ganttDateSync = sincronizar;
-      scroll.addEventListener("scroll", sincronizar);
+
+      scroll.addEventListener(
+        "scroll",
+        sincronizar,
+        {passive: true}
+      );
 
       sincronizar();
     }
 
+
+    // ==========================================
+    // NAVEGACIÓN DE FECHA
+    // ==========================================
+    function navegarFecha(direccion) {
+      if (!gantt) return;
+
+      const incrementos = {
+        Day: 1,
+        Week: 7,
+        Month: 30,
+        Quarter: 90
+      };
+
+      const incremento = incrementos[vistaActual] || 30;
+      const actualScroll = gantt.gantt.scroll_x;
+
+      const nuevoScroll =
+        direccion === "next"
+          ? actualScroll + incremento * 50
+          : actualScroll - incremento * 50;
+
+      gantt.gantt.scroll_x = Math.max(0, nuevoScroll);
+
+      gantt.refresh(gantt.tasks);
+
+      setTimeout(() => {
+        ajustarAlturaGantt();
+        crearEncabezadoFijo();
+      }, 150);
+    }
+
+
+    function irAHoy() {
+      if (!gantt) return;
+
+      gantt.gantt.scroll_x = 0;
+      gantt.refresh(gantt.tasks);
+
+      setTimeout(() => {
+        ajustarAlturaGantt();
+        crearEncabezadoFijo();
+      }, 150);
+    }
+
+
+    // ==========================================
+    // FILTROS
+    // ==========================================
+    function aplicarFiltro(tipo, elemento) {
+      filtroActual = tipo;
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.classList.remove("active");
+      });
+
+      if (elemento) {
+        elemento.classList.add("active");
+      }
+
+      if (tareasOriginales.length === 0) return;
+
+      let tareasFiltradas;
+
+      switch (tipo) {
+        case "completadas":
+          tareasFiltradas = tareasOriginales.filter(
+            (t) => t.progress === 100
+          );
+          break;
+
+        case "pendientes":
+          tareasFiltradas = tareasOriginales.filter(
+            (t) => t.progress < 100
+          );
+          break;
+
+        case "criticas":
+          tareasFiltradas = tareasOriginales.filter(
+            (t) => t.custom_class === "critical"
+          );
+          break;
+
+        default:
+          tareasFiltradas = tareasOriginales;
+      }
+
+      renderGantt(tareasFiltradas);
+      actualizarEstadisticas(tareasFiltradas);
+    }
+
+
+    function aplicarFiltroInicial() {
+      let tareasFiltradas;
+
+      switch (filtroActual) {
+        case "completadas":
+          tareasFiltradas = tareasOriginales.filter(
+            (t) => t.progress === 100
+          );
+          break;
+
+        case "pendientes":
+          tareasFiltradas = tareasOriginales.filter(
+            (t) => t.progress < 100
+          );
+          break;
+
+        case "criticas":
+          tareasFiltradas = tareasOriginales.filter(
+            (t) => t.custom_class === "critical"
+          );
+          break;
+
+        default:
+          tareasFiltradas = tareasOriginales;
+      }
+
+      renderGantt(tareasFiltradas);
+      actualizarEstadisticas(tareasFiltradas);
+    }
+
+
+    // ==========================================
+    // ZOOM
+    // ==========================================
+    function ajustarZoom(accion) {
+      const container = document.getElementById("gantt-chart");
+      const svg = container.querySelector("svg.gantt");
+
+      if (!svg) return;
+
+      switch (accion) {
+        case "in":
+          nivelZoom = Math.min(2, nivelZoom + 0.1);
+          break;
+
+        case "out":
+          nivelZoom = Math.max(0.5, nivelZoom - 0.1);
+          break;
+
+        case "reset":
+          nivelZoom = 1;
+          break;
+      }
+
+      svg.style.transform = `scale(${nivelZoom})`;
+      svg.style.transformOrigin = "0 0";
+
+      // Reconstruir el encabezado para mantener la alineación.
+      setTimeout(crearEncabezadoFijo, 50);
+    }
+
+
+    // ==========================================
+    // CARGAR TAREAS
+    // ==========================================
+    function cargarTareas() {
+      const container = document.getElementById("gantt-chart");
+
+      container.innerHTML = `
+        <div class="loading">
+          <i class="fa-solid fa-spinner fa-spin-pulse"></i>
+          Cargando tareas...
+        </div>
+      `;
+
+      const callbackName = "ganttCallback_" + Date.now();
+
+      window[callbackName] = function (data) {
+        console.log("Datos recibidos:", data);
+
+        delete window[callbackName];
+
+        const scriptElement = document.querySelector(
+          `script[src*="${callbackName}"]`
+        );
+
+        if (scriptElement && scriptElement.parentNode) {
+          scriptElement.parentNode.removeChild(scriptElement);
+        }
+
+        if (data && data.error) {
+          mostrarError(new Error(data.error));
+
+        } else if (!data || data.length === 0) {
+          mostrarError(
+            new Error(
+              "No se encontraron tareas. La hoja puede estar vacía o el formato es incorrecto."
+            )
+          );
+
+        } else {
+          tareasOriginales = data;
+          aplicarFiltroInicial();
+        }
+      };
+
+      const script = document.createElement("script");
+
+      script.src =
+        `${GAS_URL}?callback=${callbackName}&v=${Date.now()}`;
+
+      console.log("URL JSONP:", script.src);
+
+      script.onerror = function () {
+        console.error("Error cargando script JSONP");
+
+        mostrarError(
+          new Error("Error de conexión con el servidor.")
+        );
+
+        delete window[callbackName];
+      };
+
+      document.head.appendChild(script);
+
+      setTimeout(() => {
+        if (window[callbackName]) {
+          console.log("Timeout: No se recibió respuesta");
+
+          mostrarError(
+            new Error("Timeout: El servidor no respondió.")
+          );
+
+          delete window[callbackName];
+
+          const scriptElement = document.querySelector(
+            `script[src*="${callbackName}"]`
+          );
+
+          if (scriptElement) {
+            scriptElement.remove();
+          }
+        }
+      }, 15000);
+    }
+
+
+    // ==========================================
+    // ESTADÍSTICAS
+    // ==========================================
+    function actualizarEstadisticas(tasks) {
+      const total = tasks.length;
+
+      const completadas = tasks.filter(
+        (t) => t.progress === 100
+      ).length;
+
+      const pendientes = tasks.filter(
+        (t) => t.progress < 100
+      ).length;
+
+      const criticas = tasks.filter(
+        (t) => t.custom_class === "critical"
+      ).length;
+
+      const progreso =
+        total > 0
+          ? Math.round((completadas / total) * 100)
+          : 0;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-completadas").textContent = completadas;
+      document.getElementById("stat-pendientes").textContent = pendientes;
+      document.getElementById("stat-criticas").textContent = criticas;
+      document.getElementById("stat-progreso").textContent = `${progreso}%`;
+
+      console.log("Estadísticas actualizadas:", {
+        total,
+        completadas,
+        pendientes,
+        criticas,
+        progreso
+      });
+    }
+
+
+    // ==========================================
+    // RENDERIZAR GANTT
+    // ==========================================
     function renderGantt(tasks) {
       const container = document.getElementById("gantt-chart");
-      console.log("🎨 Renderizando Gantt con:", tasks.length, "tareas");
+
+      console.log(
+        "Renderizando Gantt con:",
+        tasks.length,
+        "tareas"
+      );
 
       if (!tasks || tasks.length === 0) {
         container.innerHTML = `
@@ -1075,190 +1113,233 @@
             No hay tareas para mostrar
           </div>
         `;
+
         return;
       }
 
+      tareasActuales = tasks;
+
+      // Eliminar el gráfico y el encabezado anterior.
       container.innerHTML = "";
 
       gantt = new Gantt("#gantt-chart", tasks, {
         view_mode: vistaActual,
         language: "es",
         date_format: "YYYY-MM-DD",
+
         custom_popup_html: function (task) {
           return `
-    <div class="popup-content">
-      <div class="popup-title">${task.name}</div>
-      
-      <div class="popup-row">
-        <span class="label">Inicio:</span>
-        <span class="value">${task.start}</span>
-      </div>
-      
-      <div class="popup-row">
-        <span class="label">Fin:</span>
-        <span class="value">${task.end}</span>
-      </div>
-      
-      <div class="popup-row">
-        <span class="label">Avance:</span>
-        <span class="value progress">${task.progress}%</span>
-      </div>
-      
-      ${task.dependencies
+            <div class="popup-content">
+
+              <div class="popup-title">
+                ${task.name}
+              </div>
+
+              <div class="popup-row">
+                <span class="label">Inicio:</span>
+                <span class="value">${task.start}</span>
+              </div>
+
+              <div class="popup-row">
+                <span class="label">Fin:</span>
+                <span class="value">${task.end}</span>
+              </div>
+
+              <div class="popup-row">
+                <span class="label">Avance:</span>
+                <span class="value progress">${task.progress}%</span>
+              </div>
+
+              ${task.dependencies
               ? `
-        <div class="popup-row">
-          <span class="label">Dependencias:</span>
-          <span class="value dependencies">${task.dependencies}</span>
-        </div>
-      `
+                  <div class="popup-row">
+                    <span class="label">Dependencias:</span>
+                    <span class="value dependencies">${task.dependencies}</span>
+                  </div>
+                `
               : ""
             }
-      
-      ${task.custom_class === "critical"
+
+              ${task.custom_class === "critical"
               ? `
-        <div class="popup-critical">
-          <i class="fa-solid fa-triangle-exclamation"></i>
-          Ruta Crítica
-        </div>
-      `
+                  <div class="popup-critical">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Ruta Crítica
+                  </div>
+                `
               : ""
             }
-    </div>
-  `;
-        },
+
+            </div>
+          `;
+        }
       });
 
-      // Ajustar altura y crear encabezado fijo
+      // Esperar a que Frappe termine de construir el SVG.
       setTimeout(() => {
-        const svg = container.querySelector("svg.gantt");
-
-        if (svg && tasks) {
-          const rowHeight = 28;
-          const headerHeight = 60;
-          const minHeight = 450;
-
-          const calculatedHeight = Math.max(
-            minHeight,
-            tasks.length * rowHeight + headerHeight + 60,
-          );
-
-          svg.style.minHeight = calculatedHeight + "px";
-        }
-
+        ajustarAlturaGantt();
         crearEncabezadoFijo();
+      }, 200);
 
-      }, 150);
-
-      console.log("✅ Gantt renderizado");
+      console.log("Gantt renderizado");
     }
 
+
+    // ==========================================
+    // MOSTRAR ERROR
+    // ==========================================
     function mostrarError(error) {
       const container = document.getElementById("gantt-chart");
-      console.error("🚨 Mostrando error:", error);
+
+      console.error("Mostrando error:", error);
 
       container.innerHTML = `
         <div class="error">
           <i class="fa-solid fa-triangle-exclamation"></i>
-          <p><strong>Error:</strong> ${error.message}</p>
+
+          <p>
+            <strong>Error:</strong> ${error.message}
+          </p>
+
           <p>URL: ${GAS_URL}</p>
-          <button onclick="cargarTareas()" style="margin-top: 10px; padding: 8px 16px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer;">
+
+          <button
+            onclick="cargarTareas()"
+            style="
+              margin-top: 10px;
+              padding: 8px 16px;
+              background: #e74c3c;
+              color: white;
+              border: none;
+              border-radius: 5px;
+              cursor: pointer;
+            "
+          >
             Reintentar
           </button>
         </div>
       `;
     }
 
-    // ========== FUNCIÓN FALTANTE ==========
+
+    // ==========================================
+    // CERRAR SESIÓN
+    // ==========================================
     function cerrarSesion() {
-      if (confirm("¿Estás seguro de que deseas salir?")) {
-        window.location.href = "index.html"; // Ajusta esta URL según tu estructura
+      if (confirm("¿Estás seguro de que quieres cerrar sesión?")) {
+        localStorage.clear();
+        window.location.href = "/login.html";
       }
     }
 
-    // Inicialización
+
+    // ==========================================
+    // INICIALIZACIÓN
+    // ==========================================
     document.addEventListener("DOMContentLoaded", function () {
-      console.log("🚀 DOM cargado - Iniciando aplicación");
-      cargarTareas();
+      console.log("DOM cargado. Iniciando aplicación.");
+
       const footerYear = document.getElementById("footerYear");
-      if (footerYear) footerYear.textContent = new Date().getFullYear();
+
+      if (footerYear) {
+        footerYear.textContent = new Date().getFullYear();
+      }
+
+      cargarTareas();
     });
 
-    // Hacer funciones globales
+
+    // Funciones globales
     window.cargarTareas = cargarTareas;
     window.cerrarSesion = cerrarSesion;
+    window.cambiarVista = cambiarVista;
+    window.aplicarFiltro = aplicarFiltro;
+    window.ajustarZoom = ajustarZoom;
+    window.navegarFecha = navegarFecha;
+    window.irAHoy = irAHoy;
+
   </script>
+
   <script>
-    // ========== VERIFICACIÓN DE SESIÓN CORREGIDA ==========
+    // ==========================================
+    // VERIFICACIÓN DE SESIÓN
+    // ==========================================
     function verificarAutenticacion() {
       const usuario = localStorage.getItem("usuario");
       const rol = localStorage.getItem("rol");
       const loginTime = localStorage.getItem("loginTime");
 
-      console.log("🔍 Verificando sesión:", {usuario, rol, loginTime});
+      console.log("Verificando sesión:", {
+        usuario,
+        rol,
+        loginTime
+      });
 
-      // ✅ Si NO hay sesión activa, redirigir AL LOGIN CORRECTO
       if (!usuario || !rol || !loginTime) {
-        console.warn("❌ No hay sesión activa - Redirigiendo a login");
+        console.warn(
+          "No hay sesión activa. Redirigiendo a login."
+        );
+
         window.location.href = "/login.html";
         return false;
       }
 
-      // Verificar expiración (24 horas)
       const ahora = Date.now();
+
       const horasTranscurridas =
-        (ahora - parseInt(loginTime)) / (1000 * 60 * 60);
+        (ahora - parseInt(loginTime, 10)) /
+        (1000 * 60 * 60);
 
       if (horasTranscurridas > 24) {
-        console.warn("⏰ Sesión expirada - Redirigiendo a login");
+        console.warn("Sesión expirada.");
+
         localStorage.clear();
         window.location.href = "/login.html";
+
         return false;
       }
 
-      console.log("✅ Sesión activa:", usuario, "Rol:", rol);
+      console.log(
+        "Sesión activa:",
+        usuario,
+        "Rol:",
+        rol
+      );
 
-      // Mostrar en el header
       const userElement = document.getElementById("user-info");
+
       if (userElement) {
-        userElement.innerHTML = `${usuario} (${rol})`;
+        userElement.textContent = `${usuario} (${rol})`;
       }
 
       return true;
     }
 
-    // Cerrar sesión
-    function cerrarSesion() {
-      if (confirm("¿Estás seguro de que quieres cerrar sesión?")) {
-        localStorage.clear();
-        // ✅ Redirigir al login CORRECTO
-        window.location.href = "/login.html";
-      }
-    }
 
-    // Verificar al cargar la página - VERSIÓN MEJORADA
+    // Verificar sesión al cargar la página.
     document.addEventListener("DOMContentLoaded", function () {
-      console.log("📍 Página cargada:", window.location.href);
+      console.log(
+        "Página cargada:",
+        window.location.href
+      );
 
-      // Verificar sesión inmediatamente
-      if (!verificarAutenticacion()) {
-        console.log("🚨 Redirección en proceso...");
-        // Detener cualquier ejecución adicional
-        return;
-      }
-
-      // Solo ejecutar esto si la sesión es válida
-      console.log("✅ Sesión válida, continuando...");
-
-      // Hacer función global
-      window.cerrarSesion = cerrarSesion;
-    });
-
-    // También verificar en window.load por si acaso
-    window.addEventListener("load", function () {
-      console.log("🔄 Window loaded - Verificando sesión nuevamente");
       verificarAutenticacion();
     });
+
+
+    // Verificación adicional al terminar de cargar.
+    window.addEventListener("load", function () {
+      console.log(
+        "Window loaded. Verificando sesión."
+      );
+
+      verificarAutenticacion();
+    });
+
+
+    window.cerrarSesion = cerrarSesion;
   </script>
+
 </body>
 
 </html>
