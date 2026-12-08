@@ -301,6 +301,24 @@
       -ms-overflow-style: none;
     }
 
+    /* Franja fija para meses y años */
+    #gantt-date-fixed {
+      display: none;
+      height: 38px;
+      min-height: 38px;
+      overflow: hidden;
+      position: relative;
+      background: rgba(44, 62, 80, 0.97);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 20;
+    }
+
+    #gantt-date-fixed svg {
+      display: block;
+      height: 38px;
+      overflow: hidden;
+    }
+
     #gantt-chart .gantt-container::-webkit-scrollbar {
       display: none;
     }
@@ -961,6 +979,53 @@
       console.log("✅ Estadísticas actualizadas");
     }
 
+
+    function crearEncabezadoFijo() {
+      const chart = document.getElementById("gantt-chart");
+      const scroll = chart.querySelector(".gantt-container");
+      const originalSvg = chart.querySelector("svg.gantt");
+      const dateGroup = originalSvg?.querySelector("g.date");
+
+      if (!scroll || !originalSvg || !dateGroup) return;
+
+      // Evitar duplicar el encabezado
+      let fixed = document.getElementById("gantt-date-fixed");
+
+      if (!fixed) {
+        fixed = document.createElement("div");
+        fixed.id = "gantt-date-fixed";
+        chart.insertBefore(fixed, scroll);
+      }
+
+      const viewBox = originalSvg.viewBox.baseVal;
+      const width = originalSvg.getBoundingClientRect().width /
+        (originalSvg.getBoundingClientRect().width / originalSvg.getBBox().width);
+
+      const clone = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+      );
+
+      clone.setAttribute("width", originalSvg.getAttribute("width") || originalSvg.clientWidth);
+      clone.setAttribute("height", "38");
+      clone.setAttribute("viewBox", `0 0 ${originalSvg.getBBox().width} 60`);
+      clone.setAttribute("preserveAspectRatio", "none");
+
+      const group = dateGroup.cloneNode(true);
+      clone.appendChild(group);
+
+      fixed.innerHTML = "";
+      fixed.appendChild(clone);
+      fixed.style.display = "block";
+
+      // Sincronizar desplazamiento horizontal
+      scroll.addEventListener("scroll", function () {
+        clone.style.transform = `translateX(${-scroll.scrollLeft}px)`;
+      });
+
+      clone.style.width = `${originalSvg.getBBox().width}px`;
+    }
+
     function renderGantt(tasks) {
       const container = document.getElementById("gantt-chart");
       console.log("🎨 Renderizando Gantt con:", tasks.length, "tareas");
@@ -1078,6 +1143,7 @@
     window.cargarTareas = cargarTareas;
     window.cerrarSesion = cerrarSesion;
   </script>
+
   <script>
     // ========== VERIFICACIÓN DE SESIÓN CORREGIDA ==========
     function verificarAutenticacion() {
