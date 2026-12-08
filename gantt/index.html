@@ -252,51 +252,53 @@
       overflow: hidden;
     }
 
-    /* ===== OCULTAR SCROLL PERO MANTENER FUNCIONALIDAD ===== */
-
-    /* Para todos los navegadores */
+    /* ===== ÁREA DEL GANTT Y ENCABEZADO DE FECHAS FIJO ===== */
     #gantt-chart {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
       scrollbar-width: none !important;
-      /* Firefox */
       -ms-overflow-style: none !important;
-      /* IE/Edge */
     }
 
-    /* Para Chrome, Safari, Opera */
     #gantt-chart::-webkit-scrollbar {
       display: none !important;
       width: 0 !important;
       height: 0 !important;
     }
 
-
-    #gantt-container {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      min-height: 0;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+    /* Franja independiente: permanece visible mientras se desplazan las tareas */
+    #gantt-date-fixed {
+      display: none;
+      position: relative;
+      flex: 0 0 60px;
+      height: 60px;
+      min-height: 60px;
+      width: 100%;
       overflow: hidden;
+      background: rgba(44, 62, 80, 0.97);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 20;
     }
 
-    /* Zona que contiene el Gantt */
-    #gantt-chart {
-      flex: 1;
+    #gantt-date-fixed svg {
+      display: block;
+      height: 60px;
+      overflow: visible;
+    }
+
+    /* Este es el único contenedor que desplaza el gráfico */
+    #gantt-chart .gantt-container {
+      position: relative;
+      flex: 1 1 auto;
       min-height: 0;
       min-width: 0;
-      overflow: hidden;
-    }
-
-    /* Único responsable del desplazamiento del gráfico */
-    #gantt-chart .gantt-container {
-      height: 100%;
-      max-height: none;
-      overflow: auto;
+      height: auto !important;
+      max-height: none !important;
+      overflow: auto !important;
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -320,18 +322,13 @@
     }
 
     #gantt-chart .gantt-container::-webkit-scrollbar {
-      display: none;
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
     }
 
-    /* Las estadísticas y el pie conservan su espacio */
-    .stats-panel,
-    #gantt-footer {
-      flex-shrink: 0;
-    }
-
-
-    /* Para el contenido interno del Gantt */
     #gantt-chart svg.gantt {
+      display: block;
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
     }
@@ -979,6 +976,65 @@
       console.log("✅ Estadísticas actualizadas");
     }
 
+<<<<<<< HEAD
+    // Construye una copia independiente del encabezado de meses y años.
+    // El encabezado queda fuera del área desplazable; solo se sincroniza
+    // horizontalmente con el gráfico.
+    function crearEncabezadoFijo() {
+      const chart = document.getElementById("gantt-chart");
+      if (!chart) return;
+
+      const scroll = chart.querySelector(".gantt-container");
+      const originalSvg = chart.querySelector("svg.gantt");
+      const dateGroup = originalSvg?.querySelector("g.date");
+      if (!scroll || !originalSvg || !dateGroup) return;
+
+      let fixed = document.getElementById("gantt-date-fixed");
+      if (!fixed) {
+        fixed = document.createElement("div");
+        fixed.id = "gantt-date-fixed";
+        chart.insertBefore(fixed, scroll);
+      }
+
+      // scrollWidth representa el ancho desplazable real del contenido.
+      const dateBounds = dateGroup.getBBox();
+      const dateContentWidth = dateBounds.x + dateBounds.width;
+      const contentWidth = Math.max(
+        scroll.scrollWidth,
+        originalSvg.scrollWidth,
+        originalSvg.getBoundingClientRect().width,
+        dateContentWidth
+      );
+
+      const clone = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+      );
+      clone.setAttribute("width", String(contentWidth));
+      clone.setAttribute("height", "60");
+      clone.setAttribute("viewBox", `0 0 ${contentWidth} 60`);
+      clone.setAttribute("preserveAspectRatio", "none");
+      clone.setAttribute("aria-hidden", "true");
+
+      clone.appendChild(dateGroup.cloneNode(true));
+      fixed.replaceChildren(clone);
+      fixed.style.display = "block";
+
+      // Evita acumular listeners si la función se ejecuta más de una vez.
+      if (scroll._ganttDateSync) {
+        scroll.removeEventListener("scroll", scroll._ganttDateSync);
+      }
+
+      const sincronizar = () => {
+        clone.style.transform = `translateX(${-scroll.scrollLeft}px)`;
+      };
+
+      scroll._ganttDateSync = sincronizar;
+      scroll.addEventListener("scroll", sincronizar, {passive: true});
+      sincronizar();
+    }
+
+=======
 
     function crearEncabezadoFijo() {
       const chart = document.getElementById("gantt-chart");
@@ -1026,6 +1082,7 @@
       clone.style.width = `${originalSvg.getBBox().width}px`;
     }
 
+>>>>>>> 909451eeb78e1f84630a43f2342639fc809ba8df
     function renderGantt(tasks) {
       const container = document.getElementById("gantt-chart");
       console.log("🎨 Renderizando Gantt con:", tasks.length, "tareas");
@@ -1103,7 +1160,10 @@
           );
           svg.style.minHeight = calculatedHeight + "px";
         }
-      }, 100);
+
+        // El SVG ya está construido: ahora se puede clonar su encabezado.
+        crearEncabezadoFijo();
+      }, 150);
 
       console.log("✅ Gantt renderizado");
     }
