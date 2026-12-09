@@ -463,7 +463,7 @@
       <div class="contenido">
         <form id="reporteForm">
           <div class="form-row">
-            <div class="form-group">
+            <div class="form-group" style="display: none">
               <label class="form-label">
                 <i class="fa-solid fa-user-tie"></i> Responsable
               </label>
@@ -599,37 +599,40 @@
             select.innerHTML = '<option value="">Selecciona una tarea</option>';
 
             // Agregar tareas
-            [...response.data].reverse().slice(0, 5).forEach((tarea) => {
-              const option = document.createElement("option");
-              option.value = tarea.name;
+            [...response.data]
+              .reverse()
+              .slice(0, 5)
+              .forEach((tarea) => {
+                const option = document.createElement("option");
+                option.value = tarea.name;
 
-              // Mostrar información adicional
-              let label = tarea.name;
-              if (tarea.progress !== undefined && tarea.progress !== null) {
-                label += ` (${tarea.progress}%)`;
-              }
-              option.textContent = label;
+                // Mostrar información adicional
+                let label = tarea.name;
+                if (tarea.progress !== undefined && tarea.progress !== null) {
+                  label += ` (${tarea.progress}%)`;
+                }
+                option.textContent = label;
 
-              // Guardar datos extra como atributos data-
-              option.dataset.id = tarea.id;
-              option.dataset.start = tarea.start;
-              option.dataset.end = tarea.end;
-              option.dataset.progress = tarea.progress;
-              option.dataset.dependencies = tarea.dependencies || "";
-              option.dataset.customClass = tarea.custom_class || "";
+                // Guardar datos extra como atributos data-
+                option.dataset.id = tarea.id;
+                option.dataset.start = tarea.start;
+                option.dataset.end = tarea.end;
+                option.dataset.progress = tarea.progress;
+                option.dataset.dependencies = tarea.dependencies || "";
+                option.dataset.customClass = tarea.custom_class || "";
 
-              // Tooltip con información completa
-              let tooltip = tarea.name;
-              if (tarea.start) tooltip += `\nInicio: ${tarea.start}`;
-              if (tarea.end) tooltip += `\nFin: ${tarea.end}`;
-              if (tarea.progress !== undefined)
-                tooltip += `\nProgreso: ${tarea.progress}%`;
-              if (tarea.dependencies)
-                tooltip += `\nDependencias: ${tarea.dependencies}`;
-              option.title = tooltip;
+                // Tooltip con información completa
+                let tooltip = tarea.name;
+                if (tarea.start) tooltip += `\nInicio: ${tarea.start}`;
+                if (tarea.end) tooltip += `\nFin: ${tarea.end}`;
+                if (tarea.progress !== undefined)
+                  tooltip += `\nProgreso: ${tarea.progress}%`;
+                if (tarea.dependencies)
+                  tooltip += `\nDependencias: ${tarea.dependencies}`;
+                option.title = tooltip;
 
-              select.appendChild(option);
-            });
+                select.appendChild(option);
+              });
 
             // Habilitar select
             select.disabled = false;
