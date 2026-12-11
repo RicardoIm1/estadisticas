@@ -1276,6 +1276,33 @@
     </script>
 
     <script>
+      // Convertir automáticamente a mayúsculas todos los campos de texto.
+      document.addEventListener("input", (event) => {
+        const campo = event.target;
+        if (
+          !campo.matches(
+            'input:not([type]), input[type="text"], input[type="search"], textarea'
+          )
+        ) return;
+
+        const posicion = campo.selectionStart;
+        const valorAnterior = campo.value;
+        const valorNuevo = valorAnterior.toLocaleUpperCase("es-MX");
+
+        if (valorAnterior !== valorNuevo) {
+          campo.value = valorNuevo;
+          if (posicion !== null) {
+            const nuevaPosicion = Math.max(
+              0,
+              posicion + valorNuevo.length - valorAnterior.length
+            );
+            campo.setSelectionRange(nuevaPosicion, nuevaPosicion);
+          }
+        }
+      });
+    </script>
+
+    <script>
       // Verificar si el usuario está logueado
       function verificarAutenticacion() {
         const usuario = localStorage.getItem("usuario");
