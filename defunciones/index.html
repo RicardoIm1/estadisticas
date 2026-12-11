@@ -377,13 +377,14 @@
                 <th class="columna-grande">Nombre</th>
                 <th class="columna-mediana">Fecha</th>
                 <th class="columna-mediana">Área</th>
+                <th class="columna-mediana">Expediente</th>
                 <th class="columna-grande">Acciones</th>
               </tr>
             </thead>
             <tbody id="tabla-registros">
               <!-- Estado de carga -->
               <tr>
-                <td colspan="6" style="text-align: center; padding: 2rem">
+                <td colspan="7" style="text-align: center; padding: 2rem">
                   Cargando registros...
                 </td>
               </tr>
@@ -569,7 +570,7 @@
           console.error("❌ Error:", error);
           setEstado("error");
           document.getElementById("tabla-registros").innerHTML =
-            '<tr><td colspan="6" style="text-align:center; padding: 2rem; color: #ff6b6b;">Error cargando datos</td></tr>';
+            '<tr><td colspan="7" style="text-align:center; padding: 2rem; color: #ff6b6b;">Error cargando datos</td></tr>';
         }
       }
 
@@ -580,7 +581,7 @@
 
         if (!registros || registros.length === 0) {
           tbody.innerHTML =
-            '<tr><td colspan="6" style="text-align:center; padding: 2rem;">No hay registros</td></tr>';
+            '<tr><td colspan="7" style="text-align:center; padding: 2rem;">No hay registros</td></tr>';
           return;
         }
 
@@ -624,6 +625,7 @@
       <td>${registro.nombre || ""}</td>
       <td>${formatearFecha(registro.fechaDefuncion)}</td>
       <td>${registro.area || ""}</td>
+      <td>${registro.expediente || "-"}</td>
       <td>
         <div class="acciones-tabla">
           <button class="btn-editar" onclick="editar('${registro.id}')" title="Editar registro">
@@ -733,6 +735,7 @@
     <td>${registro.nombre || ""}</td>
     <td>${formatearFecha(registro.fechaDefuncion)}</td>
     <td>${registro.area || ""}</td>
+    <td>${registro.expediente || "-"}</td>
     <td>
       <div class="acciones-tabla">
         <button class="btn-editar" onclick="editar('${registro.id}')" title="Editar registro">
@@ -1282,12 +1285,20 @@
 
         if (!buscador || !filas) return;
 
-        buscador.addEventListener("keyup", function () {
-          const valor = this.value.toLowerCase().trim();
+        const normalizarBusqueda = (texto) =>
+          String(texto || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+
+        // La búsqueda recorre el contenido visible de cada fila, incluido Expediente.
+        buscador.addEventListener("input", function () {
+          const valor = normalizarBusqueda(this.value);
           const registros = filas.querySelectorAll("tr");
 
           registros.forEach((fila) => {
-            const textoFila = fila.textContent.toLowerCase();
+            const textoFila = normalizarBusqueda(fila.textContent);
             fila.style.display = textoFila.includes(valor) ? "" : "none";
           });
         });
