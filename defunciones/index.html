@@ -227,7 +227,7 @@
       max-width: calc(150px + 4ch);
     }
 
-    /* La columna Expediente ahora es la sexta y Acciones la séptima. */
+    /* Expediente conserva su posición; Observaciones y Acciones ocupan las nuevas columnas. */
     .tabla-wrapper th:nth-child(6),
     .tabla-wrapper td:nth-child(6) {
       width: 140px;
@@ -237,6 +237,15 @@
 
     .tabla-wrapper th:nth-child(7),
     .tabla-wrapper td:nth-child(7) {
+      width: 260px;
+      min-width: 200px;
+      max-width: 320px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .tabla-wrapper th:nth-child(8),
+    .tabla-wrapper td:nth-child(8) {
       width: 180px;
       min-width: 150px;
       max-width: 200px;
@@ -409,13 +418,14 @@
                 <th class="columna-mediana">Fecha</th>
                 <th class="columna-mediana">Área</th>
                 <th class="columna-mediana">Expediente</th>
+                <th class="columna-grande">Observaciones</th>
                 <th class="columna-grande">Acciones</th>
               </tr>
             </thead>
             <tbody id="tabla-registros">
               <!-- Estado de carga -->
               <tr>
-                <td colspan="7" style="text-align: center; padding: 2rem">
+                <td colspan="8" style="text-align: center; padding: 2rem">
                   Cargando registros...
                 </td>
               </tr>
@@ -601,7 +611,7 @@
           console.error("❌ Error:", error);
           setEstado("error");
           document.getElementById("tabla-registros").innerHTML =
-            '<tr><td colspan="7" style="text-align:center; padding: 2rem; color: #ff6b6b;">Error cargando datos</td></tr>';
+            '<tr><td colspan="8" style="text-align:center; padding: 2rem; color: #ff6b6b;">Error cargando datos</td></tr>';
         }
       }
 
@@ -612,7 +622,7 @@
 
         if (!registros || registros.length === 0) {
           tbody.innerHTML =
-            '<tr><td colspan="7" style="text-align:center; padding: 2rem;">No hay registros</td></tr>';
+            '<tr><td colspan="8" style="text-align:center; padding: 2rem;">No hay registros</td></tr>';
           return;
         }
 
@@ -657,6 +667,7 @@
       <td>${formatearFecha(registro.fechaDefuncion)}</td>
       <td>${registro.area || ""}</td>
       <td>${registro.expediente || "-"}</td>
+      <td>${registro.observaciones || ""}</td>
       <td>
         <div class="acciones-tabla">
           <button class="btn-editar" onclick="editar('${registro.id}')" title="Editar registro">
@@ -767,6 +778,7 @@
     <td>${formatearFecha(registro.fechaDefuncion)}</td>
     <td>${registro.area || ""}</td>
     <td>${registro.expediente || "-"}</td>
+    <td>${registro.observaciones || ""}</td>
     <td>
       <div class="acciones-tabla">
         <button class="btn-editar" onclick="editar('${registro.id}')" title="Editar registro">
@@ -1356,7 +1368,7 @@
             .toLowerCase()
             .trim();
 
-        // La búsqueda recorre el contenido visible de cada fila, incluido Expediente.
+        // La búsqueda recorre el contenido visible de cada fila, incluidos Expediente y Observaciones.
         buscador.addEventListener("input", function () {
           const valor = normalizarBusqueda(this.value);
           const registros = filas.querySelectorAll("tr");
